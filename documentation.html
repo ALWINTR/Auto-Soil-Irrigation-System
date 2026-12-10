@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Automated Soil Moisture Irrigation System with 0.96" OLED Display</title>
+<style>
+  @page {
+    size: A4;
+    margin: 5mm 8mm 5mm 8mm;
+  }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.2;
+    font-size: 9.5px;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+  .header h1 {
+    font-size: 15px;
+    margin: 0 0 2px 0;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .header .subtitle {
+    font-size: 9.5px;
+    color: #64748b;
+    margin: 0;
+  }
+  .badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 600;
+    margin-top: 1px;
+    border: 1px solid #bfdbfe;
+  }
+  h2 {
+    font-size: 10.5px;
+    color: #1e3a8a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 1.5px;
+    margin-top: 5px;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  p {
+    margin: 0 0 3px 0;
+  }
+  ul {
+    margin: 0 0 4px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2px 0 4px 0;
+    font-size: 8.5px;
+  }
+  th, td {
+    padding: 2.5px 5px;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+  }
+  tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+  .image-container {
+    text-align: center;
+    margin: 3px 0;
+    page-break-inside: avoid;
+  }
+  .circuit-img {
+    width: 98%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border-left: 3px solid #ef4444;
+    padding: 3px 6px;
+    border-radius: 3px;
+    margin: 3px 0;
+    font-size: 8.5px;
+    color: #991b1b;
+  }
+  .alert-title {
+    font-weight: bold;
+    margin-bottom: 1px;
+  }
+  pre.code-block {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 7.8px;
+    line-height: 1.15;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 2px 0;
+    border: 1px solid #334155;
+  }
+  .oled-box {
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1.5px solid #64748b;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8px;
+    line-height: 1.15;
+    margin: 2px 0;
+    width: fit-content;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .footer {
+    margin-top: 4px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 2px;
+    text-align: center;
+    font-size: 8px;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="header">
+  <h1>Automated Soil Moisture Irrigation System with 0.96" OLED</h1>
+  <div class="subtitle">Hardware: Arduino Uno / Nano &bull; 0.96" I2C OLED (SSD1306) &bull; Soil Sensor &bull; 5V Relay &bull; DC Pump</div>
+  <span class="badge">Operational Mode: Real-Time Zero-Timer Bang-Bang Switch with Live Display (Threshold: 600 / 500)</span>
+</div>
+
+<h2>1. System Overview</h2>
+<p>
+  This automated plant watering controller provides instant closed-loop control with real-time graphical feedback on a 0.96" I2C OLED display (SSD1306 128x64). It requires zero timers or delays:
+</p>
+<ul>
+  <li><strong>Instant Start:</strong> When soil is <strong>DRY</strong> (ADC &ge; 600), the pump starts suddenly and remains ON continuously.</li>
+  <li><strong>Instant Stop:</strong> As soon as water raises moisture to <strong>HIGH</strong> (ADC &le; 500), the pump cuts off immediately.</li>
+  <li><strong>0.96" OLED Dashboard:</strong> Displays live ADC numbers, text condition (DRY / WET / OPTIMAL), dynamic progress bar, and active pump status banner.</li>
+</ul>
+
+<h2>2. Hardware Pin Connections</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Module Pin</th>
+      <th>Arduino Pin</th>
+      <th>Power Rail</th>
+      <th>Function & Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>OLED SDA</strong></td>
+      <td><strong>Pin A4</strong> (or SDA)</td>
+      <td>&mdash;</td>
+      <td>I2C Data line for SSD1306 display</td>
+    </tr>
+    <tr>
+      <td><strong>OLED SCL</strong></td>
+      <td><strong>Pin A5</strong> (or SCL)</td>
+      <td>&mdash;</td>
+      <td>I2C Clock line for SSD1306 display</td>
+    </tr>
+    <tr>
+      <td><strong>OLED VCC / GND</strong></td>
+      <td>&mdash;</td>
+      <td><strong>5V / GND</strong></td>
+      <td>Continuous 5V / 3.3V power to OLED module</td>
+    </tr>
+    <tr>
+      <td><strong>Sensor AOUT (Signal)</strong></td>
+      <td><strong>Pin A0</strong></td>
+      <td>&mdash;</td>
+      <td>Analog voltage representing soil moisture (0&ndash;1023)</td>
+    </tr>
+    <tr>
+      <td><strong>Sensor VCC / GND</strong></td>
+      <td>&mdash;</td>
+      <td><strong>5V / GND</strong></td>
+      <td>5V probe excitation power rail</td>
+    </tr>
+    <tr>
+      <td><strong>Relay IN (Signal)</strong></td>
+      <td><strong>Pin 7</strong></td>
+      <td>&mdash;</td>
+      <td>Active LOW digital control: LOW = Pump ON, HIGH = Pump OFF</td>
+    </tr>
+    <tr>
+      <td><strong>Relay VCC / GND</strong></td>
+      <td>&mdash;</td>
+      <td><strong>5V / GND</strong></td>
+      <td>Relay coil & optocoupler logic power</td>
+    </tr>
+    <tr>
+      <td><strong>Relay COM / NO</strong></td>
+      <td>&mdash;</td>
+      <td>Battery (+) &rarr; Pump (+)</td>
+      <td>Switched high-side connection for the pump motor</td>
+    </tr>
+    <tr>
+      <td><strong>Pump Negative (&minus;)</strong></td>
+      <td>&mdash;</td>
+      <td>External Battery (&minus;)</td>
+      <td>Motor ground return (Shared with Arduino GND)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Component Wiring Diagram</h2>
+<div class="image-container">
+  <img class="circuit-img" src="circuit_diagram.jpg" alt="Realistic Circuit Wiring Diagram with 0.96 OLED">
+</div>
+
+<div class="alert-box">
+  <div class="alert-title">&#9888; CRITICAL ELECTRICAL ISOLATION RULE</div>
+  Never power the DC pump motor directly from the Arduino 5V pin! When the motor starts, inrush current causes brownouts and voltage dips that will reset the Arduino and freeze the OLED display. Always power the pump using an external battery pack or DC adapter, sharing GND with the Arduino.
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page-break"></div>
+
+<h2>4. Complete Arduino Source Code (`auto_irrigation.ino`)</h2>
+<p>Requires libraries: <code>Adafruit_GFX</code> & <code>Adafruit_SSD1306</code> (Target: <strong>Arduino Uno / Nano</strong>, Port: <strong>COM7</strong>):</p>
+
+<pre class="code-block">#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+const uint8_t PIN_SOIL_ANALOG = A0;
+const uint8_t PIN_RELAY       = 7;
+
+#define SCREEN_WIDTH  128
+#define SCREEN_HEIGHT 64
+#define SCREEN_ADDRESS 0x3C
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, -1);
+
+#define RELAY_ON  LOW
+#define RELAY_OFF HIGH
+
+const int THRESHOLD_LOW_MOISTURE  = 600; // ADC &gt;= 600: Dry -&gt; Pump ON
+const int THRESHOLD_HIGH_MOISTURE = 500; // ADC &lt;= 500: Wet -&gt; Pump STOP
+
+int lastState = -1;
+bool currentPumpState = false;
+unsigned long lastDisplayUpdate = 0;
+
+void updateDisplay(int adc, bool pumpOn) {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(14, 2);
+  display.print(F("SMART IRRIGATION"));
+  display.drawLine(0, 12, 127, 12, SSD1306_WHITE);
+
+  display.setCursor(0, 17);
+  display.print(F("Moisture ADC: "));
+  display.print(adc);
+
+  display.setCursor(0, 29);
+  display.print(F("Soil: "));
+  if (adc &gt;= THRESHOLD_LOW_MOISTURE)       display.print(F("DRY (LOW)"));
+  else if (adc &lt;= THRESHOLD_HIGH_MOISTURE) display.print(F("WET (HIGH)"));
+  else                                     display.print(F("OPTIMAL"));
+
+  int barWidth = map(constrain(adc, 300, 800), 800, 300, 0, 124);
+  display.drawRect(0, 40, 128, 7, SSD1306_WHITE);
+  display.fillRect(2, 42, barWidth, 3, SSD1306_WHITE);
+
+  if (pumpOn) {
+    display.fillRoundRect(0, 49, 128, 15, 3, SSD1306_WHITE);
+    display.setTextColor(SSD1306_BLACK, SSD1306_WHITE);
+    display.setCursor(18, 53);
+    display.print(F("&gt;&gt;&gt; PUMP: ON &lt;&lt;&lt;"));
+  } else {
+    display.drawRoundRect(0, 49, 128, 15, 3, SSD1306_WHITE);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(32, 53);
+    display.print(F("PUMP: OFF"));
+  }
+  display.display();
+}
+
+void setup() {
+  digitalWrite(PIN_RELAY, RELAY_OFF);
+  pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, RELAY_OFF);
+
+  Serial.begin(9600);
+  if (display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(16, 26);
+    display.println(F("SYSTEM STARTING..."));
+    display.display();
+    delay(1000);
+  }
+}
+
+void loop() {
+  long sum = 0;
+  for (int i = 0; i &lt; 8; i++) {
+    sum += analogRead(PIN_SOIL_ANALOG);
+    delay(2);
+  }
+  int sensorADC = sum / 8;
+
+  if (sensorADC &gt;= THRESHOLD_LOW_MOISTURE) {
+    digitalWrite(PIN_RELAY, RELAY_ON);
+    currentPumpState = true;
+    if (lastState != 1) { Serial.println(F("Moisture LOW -&gt; Pump ON")); lastState = 1; }
+  } else if (sensorADC &lt;= THRESHOLD_HIGH_MOISTURE) {
+    digitalWrite(PIN_RELAY, RELAY_OFF);
+    currentPumpState = false;
+    if (lastState != 0) { Serial.println(F("Moisture HIGH -&gt; Pump STOP")); lastState = 0; }
+  }
+
+  if (millis() - lastDisplayUpdate &gt;= 200) {
+    lastDisplayUpdate = millis();
+    updateDisplay(sensorADC, currentPumpState);
+  }
+  delay(50);
+}</pre>
+
+<h2>5. OLED Display Layout & Telemetry</h2>
+<div class="oled-box">
+  +--------------------------------+<br>
+  |        SMART IRRIGATION        |<br>
+  |--------------------------------|<br>
+  | Moisture ADC: 685              |<br>
+  | Soil: DRY (LOW)                |<br>
+  | [======                      ] | &lt;-- Dynamic moisture gauge bar<br>
+  | ##### &gt;&gt;&gt; PUMP: ON &lt;&lt;&lt; ##### | &lt;-- Highlighted banner when running<br>
+  +--------------------------------+
+</div>
+
+<div class="footer">
+  Automatic Soil Moisture Irrigation System with 0.96" OLED &bull; Arduino Uno/Nano &bull; Generated Technical Specification
+</div>
+
+</body>
+</html>

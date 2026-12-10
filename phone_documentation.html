@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Arduino Uno 5V Relay Smart Irrigation Guide</title>
+<style>
+  @page {
+    size: 105mm 187mm; /* Modern 9:16 smartphone screen ratio */
+    margin: 6mm 6mm 6mm 6mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    line-height: 1.35;
+    font-size: 11px;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .page {
+    height: 175mm;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 2mm;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+  }
+  .header {
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 4px;
+    margin-bottom: 7px;
+  }
+  .header h1 {
+    font-size: 14px;
+    margin: 0 0 3px 0;
+    color: #1e3a8a;
+    font-weight: 800;
+  }
+  .header .subtitle {
+    font-size: 9.5px;
+    color: #64748b;
+    margin: 0;
+  }
+  .badge-row {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 8.5px;
+    font-weight: 700;
+    border: 1px solid #bfdbfe;
+  }
+  .badge.green {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+  .badge.orange {
+    background: #fff7ed;
+    color: #9a3412;
+    border-color: #fed7aa;
+  }
+  .badge.purple {
+    background: #faf5ff;
+    color: #6b21a8;
+    border-color: #e9d5ff;
+  }
+  h2 {
+    font-size: 11px;
+    color: #1e40af;
+    border-left: 3px solid #2563eb;
+    padding-left: 6px;
+    margin: 7px 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  p {
+    margin: 0 0 6px 0;
+    font-size: 10px;
+  }
+  ul {
+    margin: 0 0 6px 0;
+    padding-left: 14px;
+  }
+  li {
+    margin-bottom: 3px;
+    font-size: 9.5px;
+  }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 7px;
+    margin-bottom: 5px;
+  }
+  .card-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wire-tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+  .wire-red { background: #fee2e2; color: #991b1b; }
+  .wire-black { background: #e2e8f0; color: #0f172a; }
+  .wire-blue { background: #dbeafe; color: #1e40af; }
+  .wire-yellow { background: #fef9c3; color: #854d0e; }
+  .wire-green { background: #dcfce7; color: #166534; }
+  .wire-orange { background: #ffedd5; color: #9a3412; }
+  .wire-purple { background: #f3e8ff; color: #6b21a8; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 6px;
+    font-size: 9.5px;
+  }
+  th {
+    background: #1e40af;
+    color: #ffffff;
+    text-align: left;
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+  td {
+    padding: 3.5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .code-block {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8px;
+    line-height: 1.25;
+    overflow-x: auto;
+    margin-bottom: 6px;
+    border: 1px solid #334155;
+  }
+  .alert-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 5px 7px;
+    border-radius: 5px;
+    font-size: 9px;
+    margin-bottom: 5px;
+  }
+  .alert-title {
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .oled-preview {
+    background: #000000;
+    color: #38bdf8;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8px;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .footer {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 3px;
+    font-size: 8px;
+    color: #94a3b8;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SCREEN 1: SYSTEM & OPERATION OVERVIEW ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>Arduino Uno Smart Irrigation</h1>
+      <div class="subtitle">5V Relay Module &bull; 0.96" OLED Edition &bull; Mobile Guide</div>
+      <div class="badge-row">
+        <span class="badge">Arduino Uno (COM13)</span>
+        <span class="badge purple">5V Relay Module</span>
+        <span class="badge green">Zero Timers</span>
+        <span class="badge orange">Threshold: 600</span>
+      </div>
+    </div>
+
+    <h2>1. System Architecture</h2>
+    <div class="card">
+      <div class="card-title">
+        <span>🌱 AUTOMATED CLOSED-LOOP IRRIGATION</span>
+      </div>
+      <p style="margin:0; font-size:9.5px; color:#475569; line-height: 1.4;">
+        &bull; <strong>Microcontroller:</strong> Arduino Uno (ATmega328P @ 16MHz).<br>
+        &bull; <strong>Sensor:</strong> Soil Moisture Probe on Analog Pin <strong>A0</strong> (10-bit ADC 0–1023).<br>
+        &bull; <strong>Actuator:</strong> 5V Relay Module driven by Digital Pin <strong>3</strong>.<br>
+        &bull; <strong>Display:</strong> 0.96" I2C OLED (SSD1306 128x64) on <strong>A4 (SDA) / A5 (SCL)</strong>.<br>
+        &bull; <strong>Power:</strong> Arduino via USB; Mini DC Pump switched via Relay from 9V battery.
+      </p>
+    </div>
+
+    <h2>2. Real-Time Operation (Threshold: 600)</h2>
+    <div class="card">
+      <div class="card-title">
+        <span>🚨 DRY SOIL (ADC &lt; 600)</span>
+        <span class="wire-tag wire-orange">Relay ON &bull; Pump RUNS</span>
+      </div>
+      <p style="margin:0; font-size:9.5px; color:#475569;">
+        Soil moisture drops below threshold. Arduino drives Pin 3 <strong>HIGH (Active-HIGH)</strong>. The relay coil clicks ON, connecting <code>COM</code> to <code>NO</code>, and the pump <strong>STARTS WATERING</strong>.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💧 MOIST SOIL (ADC &ge; 600)</span>
+        <span class="wire-tag wire-green">Relay OFF &bull; Pump STOPS</span>
+      </div>
+      <p style="margin:0; font-size:9.5px; color:#475569;">
+        Water enters soil. Moisture ADC rises to 600 or above. Pin 3 pulls <strong>LOW</strong>. The relay coil de-energizes, opening the circuit, and the pump <strong>STOPS SUDDENLY</strong>.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Screen 1 of 6 &bull; System Overview &bull; Mobile Guide
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: ARDUINO UNO PINOUT ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>Arduino Uno Board Pinout</h1>
+      <div class="subtitle">ATmega328P Functional Pin Allocations</div>
+    </div>
+
+    <h2>Functional Pin Allocation Table</h2>
+    <table>
+      <thead>
+        <tr><th>Arduino Uno Pin</th><th>Connected Device</th><th>Function & Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Pin A0</strong></td><td>Soil Sensor Analog AOUT</td><td>10-bit ADC Input (0–1023)</td></tr>
+        <tr><td><strong>Digital Pin 3 (D3)</strong></td><td>5V Relay Module Control (`IN`)</td><td>Active-HIGH Trigger (5V Logic)</td></tr>
+        <tr><td><strong>Pin A4 (SDA)</strong></td><td>0.96" OLED Display SDA</td><td>Hardware I2C Serial Data</td></tr>
+        <tr><td><strong>Pin A5 (SCL)</strong></td><td>0.96" OLED Display SCL</td><td>Hardware I2C Serial Clock</td></tr>
+        <tr><td><strong>5V Rail</strong></td><td>Relay, OLED & Sensor VCC</td><td>Regulated 5.0V Power Supply</td></tr>
+        <tr><td><strong>GND Rail</strong></td><td>Common Ground Rail</td><td>Shared Logic Ground</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5V Relay Module Advantage on Uno</h2>
+    <div class="card">
+      <p style="margin:0; font-size:9.5px; color:#475569; line-height: 1.4;">
+        &bull; <strong>Full 5V Coil Power:</strong> Standard 5V relay coils require genuine 5.0V to reliably overcome internal spring tension. The Arduino Uno 5V rail powers the relay coil with zero voltage drop.<br>
+        &bull; <strong>Optocoupler Isolation:</strong> The onboard optocoupler provides complete electrical isolation between the Arduino MCU and the motor switching circuit.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Screen 2 of 6 &bull; Arduino Uno Pinout &bull; Mobile Guide
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: DIRECT POINT-TO-POINT WIRING ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>Direct Point-to-Point Wiring</h1>
+      <div class="subtitle">Complete Color-Coded Hardware Tables (No Breadboard)</div>
+    </div>
+
+    <h2>A. 5V Relay Module (Control Header)</h2>
+    <table>
+      <thead>
+        <tr><th>Relay Control Pin</th><th>Arduino Uno Pin</th><th>Wire Color</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>`IN`</strong> (Signal)</td><td><strong>Digital Pin 3 (D3)</strong></td><td><span class="wire-tag wire-orange">Orange</span></td></tr>
+        <tr><td><strong>`VCC`</strong> (Power In)</td><td><strong>5V Pin</strong></td><td><span class="wire-tag wire-red">Red</span></td></tr>
+        <tr><td><strong>`GND`</strong> (Ground)</td><td><strong>GND Pin</strong></td><td><span class="wire-tag wire-black">Black</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>B. 5V Relay High-Voltage Screw Terminals</h2>
+    <table>
+      <thead>
+        <tr><th>Screw Terminal</th><th>Connects Directly To</th><th>Wire Color</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>`COM`</strong> (Common)</td><td>9V Battery Snap <strong>(+) Red wire</strong></td><td><span class="wire-tag wire-red">Red</span></td></tr>
+        <tr><td><strong>`NO`</strong> (Normally Open)</td><td>Mini DC Pump <strong>(+) Red wire</strong></td><td><span class="wire-tag wire-red">Red</span></td></tr>
+        <tr><td><strong>`NC`</strong> (Normally Closed)</td><td><em>Leave Unconnected</em></td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:2px; font-size:9px; color:#64748b;">
+      *Direct Return: Connect 9V Battery Snap <strong>(-) Black wire</strong> directly to Pump <strong>(-) Black wire</strong>.
+    </p>
+
+    <h2>C. Soil Moisture Sensor Probe</h2>
+    <table>
+      <thead>
+        <tr><th>Sensor Pin</th><th>Arduino Uno Pin</th><th>Wire Color</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>AOUT</strong> (Signal)</td><td><strong>Analog Pin A0</strong></td><td><span class="wire-tag wire-green">Green</span></td></tr>
+        <tr><td><strong>VCC</strong> (Power In)</td><td><strong>5V Pin</strong></td><td><span class="wire-tag wire-red">Red</span></td></tr>
+        <tr><td><strong>GND</strong> (Ground)</td><td><strong>GND Pin</strong></td><td><span class="wire-tag wire-black">Black</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>D. 0.96" I2C OLED Display (SSD1306)</h2>
+    <table>
+      <thead>
+        <tr><th>OLED Pin</th><th>Arduino Uno Pin</th><th>Wire Color</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>SDA</strong> (Data Line)</td><td><strong>Pin A4</strong> (or SDA)</td><td><span class="wire-tag wire-blue">Blue</span></td></tr>
+        <tr><td><strong>SCL</strong> (Clock Line)</td><td><strong>Pin A5</strong> (or SCL)</td><td><span class="wire-tag wire-yellow">Yellow</span></td></tr>
+        <tr><td><strong>VCC</strong> (Power In)</td><td><strong>5V Pin</strong> (or 3.3V)</td><td><span class="wire-tag wire-red">Red</span></td></tr>
+        <tr><td><strong>GND</strong> (Ground)</td><td><strong>GND Pin</strong></td><td><span class="wire-tag wire-black">Black</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Screen 3 of 6 &bull; Hardware Wiring &bull; Mobile Guide
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: OLED & SERIAL TELEMETRY ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>OLED & Serial Telemetry UI</h1>
+      <div class="subtitle">Live Screen Layout & Serial Monitor Stream</div>
+    </div>
+
+    <h2>1. 0.96" OLED Screen UI</h2>
+    <div class="oled-preview">
++--------------------------------+<br>
+|        SMART IRRIGATION        |<br>
+|--------------------------------|<br>
+| Moisture ADC: 668              |<br>
+| Soil: MOIST (OK)               |<br>
+| [====================        ] |<br>
+|            PUMP: OFF           |<br>
++--------------------------------+
+    </div>
+
+    <h2>2. USB Serial Monitor (115200 Baud)</h2>
+    <pre class="code-block">========================================
+ARDUINO UNO SMART IRRIGATION SYSTEM
+Actuator: 5V Relay Module on Pin 3
+Sensor  : Soil Moisture on Analog A0
+Display : 0.96" I2C OLED (SDA A4 / SCL A5)
+Threshold: 600 (10-bit ADC 0-1023)
+========================================
+ADC: 668 -> Soil MOIST (ADC >= 600)! Relay OFF (Pump STOPS)
+LIVE -> ADC: 668 | Threshold: 600 | Relay Pin 3: INACTIVE (PUMP OFF)
+LIVE -> ADC: 667 | Threshold: 600 | Relay Pin 3: INACTIVE (PUMP OFF)
+ADC: 480 -> Soil DRY (ADC < 600)! Relay ON (Pump RUNS)
+LIVE -> ADC: 480 | Threshold: 600 | Relay Pin 3: ACTIVE (PUMP ON)</pre>
+
+    <h2>3. UI Breakdown</h2>
+    <div class="card">
+      <p style="margin:0; font-size:9.5px; line-height:1.4;">
+        &bull; <strong>Line 1:</strong> System title banner.<br>
+        &bull; <strong>Line 2:</strong> 10-bit Raw ADC value (Dry &lt; 600, Moist &ge; 600).<br>
+        &bull; <strong>Line 3:</strong> State text: <code>DRY (PUMP ON)</code> or <code>MOIST (OK)</code>.<br>
+        &bull; <strong>Line 4:</strong> Dynamic progress gauge mapped 200–950 ADC.<br>
+        &bull; <strong>Line 5:</strong> Highlighted <code>>>> PUMP: ON <<<</code> or outlined <code>PUMP: OFF</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Screen 4 of 6 &bull; OLED & Telemetry UI &bull; Mobile Guide
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: SOURCE CODE (PART 1) ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>Arduino Uno Source (1/2)</h1>
+      <div class="subtitle">Header, Configuration & OLED Display Driver</div>
+    </div>
+
+    <pre class="code-block">#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+const uint8_t PIN_SOIL_ANALOG = A0; // Soil sensor on Analog A0
+const uint8_t PIN_RELAY       = 3;  // 5V Relay IN on Digital Pin 3
+
+// Active-HIGH 5V relay module (HIGH = ON, LOW = OFF)
+#define RELAY_ON   HIGH
+#define RELAY_OFF  LOW
+
+#define SCREEN_WIDTH  128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+const int THRESHOLD_MOISTURE = 600; // 10-bit threshold (0-1023)
+
+int lastState = -1;
+int latestADC = 1023;
+bool currentPumpState = false;
+unsigned long lastDisplayUpdate = 0;
+
+void updateDisplay(int adc, bool pumpOn) {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(14, 2);
+  display.print(F("SMART IRRIGATION"));
+  display.drawLine(0, 11, 127, 11, SSD1306_WHITE);
+
+  display.setCursor(0, 15);
+  display.print(F("Moisture ADC: "));
+  display.print(adc);
+
+  display.setCursor(0, 27);
+  display.print(F("Soil: "));
+  display.print(adc &lt; THRESHOLD_MOISTURE ? F("DRY (PUMP ON)") : F("MOIST (OK)"));
+
+  int barWidth = map(constrain(adc, 200, 950), 200, 950, 0, 124);
+  display.drawRect(0, 38, 128, 7, SSD1306_WHITE);
+  display.fillRect(2, 40, barWidth, 3, SSD1306_WHITE);
+
+  if (pumpOn) {
+    display.fillRoundRect(0, 48, 128, 15, 3, SSD1306_WHITE);
+    display.setTextColor(SSD1306_BLACK, SSD1306_WHITE);
+    display.setCursor(18, 52);
+    display.print(F("&gt;&gt;&gt; PUMP: ON &lt;&lt;&lt;"));
+  } else {
+    display.drawRoundRect(0, 48, 128, 15, 3, SSD1306_WHITE);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(32, 52);
+    display.print(F("PUMP: OFF"));
+  }
+  display.display();
+}</pre>
+  </div>
+
+  <div class="footer">
+    Screen 5 of 6 &bull; Source Code (1/2) &bull; Mobile Guide
+  </div>
+</div>
+
+<!-- ==================== SCREEN 6: SOURCE CODE (PART 2) ==================== -->
+<div class="page">
+  <div>
+    <div class="header">
+      <h1>Arduino Uno Source (2/2)</h1>
+      <div class="subtitle">Setup, Loop & Quick Hardware Check</div>
+    </div>
+
+    <pre class="code-block">void setup() {
+  digitalWrite(PIN_RELAY, RELAY_OFF);
+  pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, RELAY_OFF);
+
+  Serial.begin(115200);
+  Wire.begin();
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+}
+
+void loop() {
+  // Fast 8-sample ADC average on Pin A0 to filter noise
+  long sum = 0;
+  for (int i = 0; i &lt; 8; i++) {
+    sum += analogRead(PIN_SOIL_ANALOG);
+    delay(2);
+  }
+  latestADC = sum / 8;
+
+  // Direct Comparator Switch at 600
+  if (latestADC &lt; THRESHOLD_MOISTURE) {
+    digitalWrite(PIN_RELAY, RELAY_ON); // Dry -&gt; Relay Closes -&gt; Pump ON
+    currentPumpState = true;
+    if (lastState != 1) {
+      Serial.print(F("ADC: ")); Serial.print(latestADC);
+      Serial.println(F(" -&gt; Soil DRY! Relay ON (Pump RUNS)"));
+      lastState = 1;
+    }
+  } else {
+    digitalWrite(PIN_RELAY, RELAY_OFF); // Moist -&gt; Relay Opens -&gt; Pump OFF
+    currentPumpState = false;
+    if (lastState != 0) {
+      Serial.print(F("ADC: ")); Serial.print(latestADC);
+      Serial.println(F(" -&gt; Soil MOIST! Relay OFF (Pump STOPS)"));
+      lastState = 0;
+    }
+  }
+
+  unsigned long now = millis();
+  if (now - lastDisplayUpdate &gt;= 500) {
+    lastDisplayUpdate = now;
+    updateDisplay(latestADC, currentPumpState);
+    Serial.print(F("LIVE -&gt; ADC: ")); Serial.print(latestADC);
+    Serial.print(F(" | Relay: "));
+    Serial.println(currentPumpState ? F("ACTIVE (ON)") : F("INACTIVE (OFF)"));
+  }
+  delay(20);
+}</pre>
+
+    <div class="alert-box">
+      <div class="alert-title">⚙️ QUICK 5V RELAY HARDWARE CHECK</div>
+      &bull; <strong>Port:</strong> COM13 (115200 Baud)<br>
+      &bull; <strong>Sensor:</strong> Analog Pin A0 (5V / GND)<br>
+      &bull; <strong>5V Relay:</strong> IN &rarr; Pin 3 &bull; VCC &rarr; 5V &bull; GND &rarr; GND<br>
+      &bull; <strong>Relay Terminals:</strong> Battery (+) &rarr; COM &bull; Pump (+) &rarr; NO
+    </div>
+  </div>
+
+  <div class="footer">
+    Screen 6 of 6 &bull; Source Code (2/2) &bull; Mobile Guide
+  </div>
+</div>
+
+</body>
+</html>
